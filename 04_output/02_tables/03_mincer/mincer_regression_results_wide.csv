@@ -1,0 +1,9 @@
+row_label,2006 - Men,2006 - Total,2006 - Women,2023 - Men,2023 - Total,2023 - Women
+Intercept,7.0956***,7.0264***,6.8694***,8.2164***,8.152***,7.9289***
+SE: Intercept,(0.0105),(0.0085),(0.0138),(0.0106),(0.0086),(0.0144)
+Potential experience,0.0293***,0.0286***,0.0244***,0.0204***,0.0184***,0.0156***
+SE: Potential experience,(6e-04),(4e-04),(7e-04),(5e-04),(4e-04),(7e-04)
+Potential experience squared,-4e-04***,-4e-04***,-3e-04***,-3e-04***,-3e-04***,-2e-04***
+SE: Potential experience squared,(0),(0),(0),(0),(0),(0)
+Years of schooling,0.0944***,0.0946***,0.099***,0.0608***,0.0621***,0.0722***
+SE: Years of schooling,(7e-04),(6e-04),(9e-04),(7e-04),(6e-04),(9e-04)

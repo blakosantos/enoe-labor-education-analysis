@@ -1,0 +1,11 @@
+survey_year,step,description,n
+2006,raw_sdem,Raw SDEM records before filters,423305
+2006,after_r_def_00,"Keep R_DEF = 00, read by R as numeric 0",423249
+2006,after_c_res_1_or_3,Keep C_RES = 1 or 3: usual residents and new residents,415294
+2006,after_age_15_to_98,Keep ages 15 to 98,291842
+2006,positive_weight_after_main_filters,Count positive weights after main filters,291842
+2023,raw_sdem,Raw SDEM records before filters,429077
+2023,after_r_def_00,"Keep R_DEF = 00, read by R as numeric 0",428226
+2023,after_c_res_1_or_3,Keep C_RES = 1 or 3: usual residents and new residents,420705
+2023,after_age_15_to_98,Keep ages 15 to 98,329397
+2023,positive_weight_after_main_filters,Count positive weights after main filters,329397

@@ -1,0 +1,5 @@
+survey_year,survey_period,sex,sex_label_es,sex_label_en,n_unweighted,share_unweighted
+2006,Pre-2010,1,Hombre,Male,68555,0.681352866343325
+2006,Pre-2010,2,Mujer,Female,32061,0.318647133656675
+2023,Post-2021,1,Hombre,Male,59127,0.641819721245278
+2023,Post-2021,2,Mujer,Female,32997,0.358180278754722

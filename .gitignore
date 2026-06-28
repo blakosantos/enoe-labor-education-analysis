@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# R / RStudio
+.Rhistory
+.RData
+.Ruserdata/
+.Rproj.user/
+
+# Raw, interim, and processed data
+01_data/00_raw/
+01_data/01_interim/
+01_data/02_processed/
+*.rds
+*.zip
+
+# Documentation PDFs not authored by me
+02_docs/
+
+# Generated figures can be recreated from scripts
+04_output/01_figures/
+
+# Optional generated HTML
+05_report/*.html
+05_report/*_files/
+
+# Archive
+99_archive/

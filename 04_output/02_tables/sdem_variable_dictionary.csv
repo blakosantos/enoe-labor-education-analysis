@@ -1,0 +1,30 @@
+concept,variable_2006,variable_2023,expected_use,comparability_note,exists_2006,exists_2023,comparable_candidate
+Survey result,r_def,r_def,Sample restriction,Check valid survey result code before filtering.,TRUE,TRUE,TRUE
+Residence condition,c_res,c_res,Sample restriction,Use usual ENOE resident criteria after checking descriptor.,TRUE,TRUE,TRUE
+State,ent,ent,State-level indicators,Comparable broad state identifier.,TRUE,TRUE,TRUE
+Sex,sex,sex,Education indicators by sex,Check coding of male/female in both years.,TRUE,TRUE,TRUE
+Age,eda,eda,Sample restriction and birth cohort,Comparable age variable.,TRUE,TRUE,TRUE
+Year of birth,nac_anio,nac_anio,Birth cohort construction,Comparable year of birth variable.,TRUE,TRUE,TRUE
+Literacy,cs_p12,cs_p12,Literacy indicator,Must verify whether codes are identical in both years.,TRUE,TRUE,TRUE
+Highest level attended,cs_p13_1,cs_p13_1,Schooling construction / validation,Must verify whether codes are identical in both years.,TRUE,TRUE,TRUE
+Highest grade approved,cs_p13_2,cs_p13_2,Schooling construction / validation,Must verify whether codes are identical in both years.,TRUE,TRUE,TRUE
+"Education level, pre-coded",niv_ins,niv_ins,Schooling validation,Pre-coded variable; verify descriptor before use.,TRUE,TRUE,TRUE
+"Years of schooling, pre-coded",anios_esc,anios_esc,Schooling indicator,Pre-coded variable; verify descriptor before use.,TRUE,TRUE,TRUE
+Quarterly expansion factor,fac,fac_tri,Quarterly weight for main analysis,"Same concept, different variable name across periods.",TRUE,TRUE,TRUE
+"Monthly expansion factor, new files",,fac_men,Not used in main quarterly analysis,Monthly factor; not needed for quarterly comparison.,FALSE,TRUE,FALSE
+Labor force status,clase1,clase1,Labor market indicators,Pre-coded variable; verify codes.,TRUE,TRUE,TRUE
+Employment status,clase2,clase2,Labor market indicators,Pre-coded variable; verify codes.,TRUE,TRUE,TRUE
+Detailed labor status,clase3,clase3,Labor market indicators,Pre-coded variable; verify codes.,TRUE,TRUE,TRUE
+Position in occupation,pos_ocu,pos_ocu,Labor market indicators,Catalog-based variable; use carefully.,TRUE,TRUE,TRUE
+Access to health institutions,seg_soc,seg_soc,Labor market indicators,Pre-coded variable; verify codes.,TRUE,TRUE,TRUE
+Economic sector,rama,rama,Labor market indicators,Broad sector variable; use carefully.,TRUE,TRUE,TRUE
+Income category,ing7c,ing7c,Income validation,Income category; useful for validation.,TRUE,TRUE,TRUE
+Hours worked,hrsocup,hrsocup,Mincerian regression / labor indicators,Check zeros and missing values.,TRUE,TRUE,TRUE
+Labor income,ingocup,ingocup,Mincerian regression,Check zeros and missing values.,TRUE,TRUE,TRUE
+Hourly income,ing_x_hrs,ing_x_hrs,Mincerian regression validation,Derived variable; useful for validation.,TRUE,TRUE,TRUE
+Underemployment,sub_o,sub_o,Labor market indicators,Pre-coded variable; verify codes.,TRUE,TRUE,TRUE
+Informality / work type candidate,t_tra,t_tra,Only if descriptor confirms meaning,Potentially sensitive to definition/coding.,TRUE,TRUE,TRUE
+Main job employment candidate,emp_ppal,emp_ppal,Only if descriptor confirms meaning,Potentially sensitive to definition/coding.,TRUE,TRUE,TRUE
+Main job establishment candidate,tue_ppal,tue_ppal,Only if descriptor confirms meaning,Potentially sensitive to definition/coding.,TRUE,TRUE,TRUE
+"Sample type, new files",,tipo,Documentation only,New file structure variable; not comparable with 2006.,FALSE,TRUE,FALSE
+"Calendar month, new files",,mes_cal,Documentation only,New file structure variable; not comparable with 2006.,FALSE,TRUE,FALSE

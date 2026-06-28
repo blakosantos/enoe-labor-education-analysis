@@ -1,0 +1,5 @@
+survey_year,birth_year_source,n_unweighted,share_unweighted
+2006,age_based_birth_year_used,901,0.00308728695664092
+2006,raw_birth_year_used,290941,0.996912713043359
+2023,age_based_birth_year_used,310,0.000941113610627905
+2023,raw_birth_year_used,329087,0.999058886389372

@@ -1,0 +1,258 @@
+---
+title: "Tarea 1: ENOE, educación y mercado laboral"
+author: "Marcos Santos"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    theme: cosmo
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+library(tidyverse)
+library(data.table)
+library(knitr)
+library(kableExtra)
+library(here)
+
+education_tables_path <- here("04_output/02_tables/01_education")
+labor_tables_path <- here("04_output/02_tables/02_labor")
+mincer_tables_path <- here("04_output/02_tables/03_mincer")
+
+education_figures_path <- here("04_output/01_figures/01_education")
+labor_figures_path <- here("04_output/01_figures/02_labor")
+
+education_wide <- fread(file.path(education_tables_path, "education_by_birth_decade_sex_wide.csv")) |> as_tibble()
+labor_state <- fread(file.path(labor_tables_path, "labor_indicators_state_long.csv")) |> as_tibble()
+
+mincer_sample_counts <- fread(file.path(mincer_tables_path, "mincer_sample_counts.csv")) |> as_tibble()
+mincer_wide <- fread(file.path(mincer_tables_path, "mincer_regression_results_wide.csv")) |> as_tibble()
+mincer_summary <- fread(file.path(mincer_tables_path, "mincer_model_summary.csv")) |> as_tibble()
+
+find_fig <- function(path, pattern) {
+  files <- list.files(path, pattern = pattern, full.names = TRUE, ignore.case = TRUE)
+  if (length(files) == 0) stop(paste("No figure found for pattern:", pattern))
+  files[1]
+}
+
+fig_illiteracy <- find_fig(education_figures_path, "education_illiteracy_rate")
+fig_schooling <- find_fig(education_figures_path, "education_mean_years_schooling")
+
+fig_informality <- find_fig(labor_figures_path, "informality")
+fig_unemployment <- find_fig(labor_figures_path, "unemployment")
+fig_hours <- find_fig(labor_figures_path, "hours")
+fig_primary <- find_fig(labor_figures_path, "primary")
+fig_secondary <- find_fig(labor_figures_path, "secondary")
+fig_tertiary <- find_fig(labor_figures_path, "tertiary")
+```
+
+# Introducción
+
+En esta tarea comparo dos trimestres de la Encuesta Nacional de Ocupación y Empleo (ENOE): el tercer trimestre de 2006 y el tercer trimestre de 2023. Elegí el mismo trimestre en ambos años para reducir diferencias estacionales y comparar una encuesta anterior a 2010 con una encuesta posterior a 2021.
+
+El reporte se organiza en cuatro partes. Primero, describo la preparación de los datos. Segundo, comparo alfabetismo y años promedio de escolaridad por década de nacimiento y sexo. Tercero, comparo indicadores laborales por entidad federativa. Finalmente, estimo regresiones mincerianas para la población total y por sexo.
+
+# Parte 1. Preparación de los datos
+
+Se descargaron los microdatos de la ENOE para 2006 trimestre 3 y 2023 trimestre 3. Elegí el tercer trimestre en ambos años para cumplir con la comparación entre una encuesta anterior a 2010 y otra posterior a 2021 usando el mismo número de trimestre.
+
+Para construir una muestra comparable, usé el archivo SDEM de cada trimestre. La muestra final conserva únicamente personas en edad de trabajar que pertenecen al universo de análisis de las variables precodificadas: entrevistas válidas, residentes habituales o nuevos residentes, y personas de 15 a 98 años. En términos operativos, se conservaron observaciones con entrevista completa, condición de residencia válida y edad dentro del rango de análisis. Después de estos filtros, la muestra quedó en 291,842 observaciones para 2006 T3 y 329,397 observaciones para 2023 T3.
+
+Para los ponderadores se utilizó el factor trimestral correspondiente en cada año: `fac` para 2006 y `fac_tri` para 2023. En ambos casos se creó una variable común llamada `weight`, lo que permite aplicar el mismo código de estimación a las dos encuestas.
+
+# Parte 2. Analfabetismo, alfabetismo y años de escolaridad
+
+La primera gráfica muestra la tasa de analfabetismo por década de nacimiento, año de encuesta y sexo. La década de nacimiento se construyó por separado para cada encuesta y las tasas se calcularon usando los factores de expansión. En general, se observa una caída clara del analfabetismo en las cohortes más jóvenes. Las cohortes más antiguas presentan mayores tasas de analfabetismo, especialmente entre mujeres, mientras que en las cohortes más recientes las diferencias por sexo prácticamente desaparecen. Este resultado es consistente con lo esperado, porque las generaciones más jóvenes crecieron con mayor acceso a educación básica.
+
+```{r illiteracy-figure, out.width="100%"}
+knitr::include_graphics(fig_illiteracy)
+```
+
+La segunda gráfica muestra los años promedio de escolaridad por década de nacimiento, año de encuesta y sexo, también usando factores de expansión. El patrón principal es un aumento sostenido en la escolaridad promedio para las cohortes más recientes. También se observa que la encuesta de 2023 suele mostrar niveles de escolaridad más altos que la de 2006 para cohortes comparables. Este resultado también es consistente con lo esperado, porque refleja la expansión educativa de largo plazo. En las cohortes más jóvenes debe interpretarse con cautela, porque algunas personas todavía pudieron haber estado en edad de continuar acumulando escolaridad.
+
+```{r schooling-figure, out.width="100%"}
+knitr::include_graphics(fig_schooling)
+```
+
+# Parte 3. Indicadores laborales por entidad federativa
+
+Para cada entidad federativa calculé los siguientes indicadores usando factores de expansión: tasa de participación laboral, tasa de desempleo, tasa de empleo, tasa de informalidad laboral, tasa de subocupación, ingreso mensual promedio de los ocupados, horas promedio trabajadas por semana y participación del empleo en los sectores primario, secundario y terciario.
+
+La siguiente tabla resume los indicadores laborales promedio entre entidades para cada año.
+
+```{r labor-summary-table}
+labor_summary <- labor_state |>
+  group_by(survey_year) |>
+  summarise(
+    `Participación laboral (%)` = mean(labor_force_participation_rate_percent, na.rm = TRUE),
+    `Desempleo (%)` = mean(unemployment_rate_percent, na.rm = TRUE),
+    `Tasa de empleo (%)` = mean(employment_to_population_rate_percent, na.rm = TRUE),
+    `Informalidad (%)` = mean(informality_rate_til1_percent, na.rm = TRUE),
+    `Subocupación (%)` = mean(underemployment_rate_percent, na.rm = TRUE),
+    `Ingreso mensual promedio` = mean(mean_monthly_labor_income_employed, na.rm = TRUE),
+    `Horas semanales promedio` = mean(mean_weekly_hours_employed, na.rm = TRUE),
+    `Sector primario (%)` = mean(primary_sector_share_percent, na.rm = TRUE),
+    `Sector secundario (%)` = mean(secondary_sector_share_percent, na.rm = TRUE),
+    `Sector terciario (%)` = mean(tertiary_sector_share_percent, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+labor_summary |>
+  mutate(across(where(is.numeric), ~ round(.x, 2))) |>
+  kable(
+    caption = "Promedio simple entre entidades de los indicadores laborales estatales.",
+    align = "c"
+  ) |>
+  kable_styling(full_width = FALSE, bootstrap_options = c("striped", "hover", "condensed"))
+```
+
+La tabla resume un cambio general entre 2006 y 2023. En promedio, la participación laboral y la tasa de empleo aumentan ligeramente, mientras que el desempleo, la informalidad y la subocupación bajan. También se observa un aumento importante del ingreso mensual promedio, aunque esta comparación debe interpretarse con cautela porque los ingresos están en pesos nominales y no en pesos reales. En la estructura sectorial, el empleo primario baja en promedio, mientras que el secundario se mantiene relativamente estable y el terciario sigue siendo el sector más grande. En conjunto, sí hay indicios de un cambio generalizado, aunque no todos los estados se mueven con la misma intensidad.
+
+\newpage
+
+## Tabla por entidad federativa
+
+La tabla por entidad permite ver que los promedios entre años esconden diferencias importantes entre estados. Por ejemplo, estados del sur como Chiapas, Oaxaca y Guerrero tienden a mostrar mayor informalidad y mayor participación del sector primario, mientras que entidades del norte y centro industrializado suelen tener mayores ingresos promedio y menor informalidad.
+
+```{r labor-state-table}
+labor_state_report <- labor_state |>
+  select(
+    survey_year,
+    state_name_es,
+    labor_force_participation_rate_percent,
+    unemployment_rate_percent,
+    employment_to_population_rate_percent,
+    informality_rate_til1_percent,
+    underemployment_rate_percent,
+    mean_monthly_labor_income_employed,
+    mean_weekly_hours_employed,
+    primary_sector_share_percent,
+    secondary_sector_share_percent,
+    tertiary_sector_share_percent
+  ) |>
+  mutate(across(where(is.numeric), ~ round(.x, 2))) |>
+  rename(
+    `Año` = survey_year,
+    `Estado` = state_name_es,
+    `Participación laboral (%)` = labor_force_participation_rate_percent,
+    `Desempleo (%)` = unemployment_rate_percent,
+    `Tasa de empleo (%)` = employment_to_population_rate_percent,
+    `Informalidad (%)` = informality_rate_til1_percent,
+    `Subocupación (%)` = underemployment_rate_percent,
+    `Ingreso mensual promedio` = mean_monthly_labor_income_employed,
+    `Horas semanales promedio` = mean_weekly_hours_employed,
+    `Sector primario (%)` = primary_sector_share_percent,
+    `Sector secundario (%)` = secondary_sector_share_percent,
+    `Sector terciario (%)` = tertiary_sector_share_percent
+  )
+
+labor_state_report |>
+  kable(
+    caption = "Indicadores laborales por entidad federativa.",
+    align = "c"
+  ) |>
+  kable_styling(full_width = TRUE, bootstrap_options = c("striped", "hover", "condensed"))
+```
+
+\newpage
+
+## Ingreso e informalidad
+
+```{r informality-figure, out.width="100%"}
+knitr::include_graphics(fig_informality)
+```
+
+La relación entre ingreso mensual promedio e informalidad laboral es negativa. En la gráfica se observa que los estados con menor ingreso promedio tienden a tener tasas de informalidad más altas, mientras que los estados con mayor ingreso promedio tienden a presentar menor informalidad. Este resultado es consistente con lo esperado: mercados laborales más desarrollados suelen tener más empleo formal y mejores ingresos. La tabla por entidad también muestra esta heterogeneidad, con estados de alta informalidad como Oaxaca, Chiapas o Guerrero, frente a entidades con menor informalidad relativa como Nuevo León, Baja California o Chihuahua.
+
+\newpage
+
+## Ingreso y desempleo
+
+```{r unemployment-figure, out.width="100%"}
+knitr::include_graphics(fig_unemployment)
+```
+
+La relación entre ingreso mensual promedio y desempleo es menos clara que en el caso de la informalidad. No se observa una asociación negativa o positiva tan marcada entre ambas variables. Este resultado es razonable: el desempleo no depende solamente del ingreso promedio estatal, sino también de factores como composición sectorial, dinámica urbana, búsqueda laboral y condiciones locales del mercado de trabajo. Por eso, algunos estados con ingresos relativamente altos pueden tener tasas de desempleo moderadas, mientras que algunos estados de menor ingreso pueden mostrar desempleo bajo pero alta informalidad.
+
+\newpage
+
+## Ingreso y horas trabajadas
+
+```{r hours-figure, out.width="100%"}
+knitr::include_graphics(fig_hours)
+```
+
+La relación entre ingreso mensual promedio y horas trabajadas tampoco es completamente lineal. En 2023 las horas promedio parecen estar algo más concentradas que en 2006. Este resultado es razonable y era esperable: mayores ingresos no necesariamente provienen de trabajar más horas, sino de diferencias en productividad, formalidad, composición sectorial y tipo de ocupación. En otras palabras, trabajar más horas no implica automáticamente mayores ingresos promedio a nivel estatal.
+
+\newpage
+
+## Transformación estructural por sectores
+
+```{r primary-figure, out.width="100%"}
+knitr::include_graphics(fig_primary)
+```
+
+```{r secondary-figure, out.width="100%"}
+knitr::include_graphics(fig_secondary)
+```
+
+```{r tertiary-figure, out.width="100%"}
+knitr::include_graphics(fig_tertiary)
+```
+
+Las gráficas sectoriales muestran evidencia compatible con transformación estructural. Los estados con mayor ingreso mensual promedio tienden a tener menor participación del empleo en el sector primario, lo cual es el patrón esperado si el desarrollo económico se asocia con una menor dependencia de actividades primarias. En contraste, el sector terciario tiende a ser más importante en varios estados con mayores ingresos. El sector secundario muestra un patrón más heterogéneo, lo que sugiere que no todos los estados transitan de la misma manera: algunos se especializan más en manufactura o industria, mientras que otros avanzan principalmente hacia servicios. Esto coincide con la tabla por entidad, donde la composición sectorial varía mucho entre estados.
+
+\newpage
+
+# Parte 4. Regresiones mincerianas
+
+Para estimar las regresiones mincerianas, restringí la muestra a individuos que ya no estudian, están ocupados, trabajan tiempo completo y tienen ingreso laboral mensual positivo. Definí tiempo completo como trabajar al menos 35 horas por semana. La variable dependiente es el logaritmo del ingreso laboral mensual.
+
+La experiencia potencial se construyó como:
+
+\[ Experiencia = Edad - Años de escolaridad - 6 \]
+
+Esta definición supone que las personas entran a la primaria a los 6 años y comienzan a trabajar inmediatamente después de terminar sus estudios. También incluí el cuadrado de la experiencia potencial para permitir un perfil cóncavo de ingresos a lo largo del ciclo laboral.
+
+```{r mincer-sample-table}
+mincer_sample_counts |>
+  mutate(across(where(is.numeric), ~ round(.x, 2))) |>
+  kable(
+    caption = "Construcción de la muestra para las regresiones mincerianas.",
+    align = "c"
+  ) |>
+  kable_styling(full_width = FALSE, bootstrap_options = c("striped", "hover", "condensed"))
+```
+
+```{r mincer-regression-table}
+mincer_wide |>
+  kable(
+    caption = "Regresiones mincerianas. Variable dependiente: logaritmo del ingreso laboral mensual.",
+    align = "c"
+  ) |>
+  kable_styling(full_width = TRUE, bootstrap_options = c("striped", "hover", "condensed"))
+```
+
+```{r mincer-summary-table}
+mincer_summary |>
+  mutate(across(where(is.numeric), ~ round(.x, 3))) |>
+  kable(
+    caption = "Resumen de modelos mincerianos.",
+    align = "c"
+  ) |>
+  kable_styling(full_width = FALSE, bootstrap_options = c("striped", "hover", "condensed"))
+```
+
+Los resultados muestran que el coeficiente de años de escolaridad es positivo y estadísticamente significativo en todos los modelos. Para la población total, un año adicional de escolaridad se asocia con aproximadamente 9.5% más ingreso laboral mensual en 2006 y con aproximadamente 6.2% más ingreso laboral mensual en 2023, manteniendo constante la experiencia potencial. Por sexo, el retorno estimado a la escolaridad es mayor para mujeres que para hombres en ambos años.
+
+La experiencia potencial tiene coeficiente positivo y la experiencia potencial al cuadrado tiene coeficiente negativo en todos los modelos. Esto es consistente con un perfil ingreso-experiencia cóncavo: el ingreso aumenta con la experiencia laboral potencial, pero a una tasa decreciente. En conjunto, los resultados son consistentes con la teoría de capital humano: mayor escolaridad se asocia con mayores ingresos laborales, aunque el retorno estimado parece menor en 2023 que en 2006.
+
+# Conclusión
+
+La comparación entre 2006 y 2023 muestra mejoras claras en alfabetismo y escolaridad entre cohortes más recientes. En el mercado laboral, los estados difieren considerablemente en informalidad, ingreso promedio y estructura sectorial. Las gráficas sugieren que los estados con mayores ingresos suelen tener menor participación del sector primario y menor informalidad. Finalmente, las regresiones mincerianas muestran una relación positiva entre escolaridad e ingreso laboral, tanto para hombres como para mujeres, en ambos años de encuesta.
